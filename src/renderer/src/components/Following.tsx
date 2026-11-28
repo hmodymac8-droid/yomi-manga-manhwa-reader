@@ -57,10 +57,7 @@ export default function Following({ onOpen, onRead }: Props): React.JSX.Element 
   const [autoAll, setAutoAll] = useState(false)
   useEffect(() => {
     void window.api.updatesStatus().then((s) => setAutoAll(s.autoDownload))
-    return window.api.onUpdates((s) => {
-      setAutoAll(s.autoDownload)
-      if (IS_WEB) load() // (another device's changes arrived)
-    })
+    return window.api.onUpdates((s) => setAutoAll(s.autoDownload))
   }, [])
   const setAuto = (f: FollowInfo, on: boolean): void => {
     setList((l) => l.map((x) => (x.seriesUrl === f.seriesUrl ? { ...x, autoDownload: on } : x)))
@@ -93,6 +90,8 @@ export default function Following({ onOpen, onRead }: Props): React.JSX.Element 
     window.api.listSources().then(setSources)
     return window.api.onUpdates(load) // refreshes while the background checker finds new chapters
   }, [])
+  // on the web: another device's changes arrived
+  useEffect(() => (IS_WEB ? window.api.onUpdates(() => load()) : undefined), [])
 
   const seriesOf = (f: FollowInfo): OpenSeries => ({
     title: f.title,
