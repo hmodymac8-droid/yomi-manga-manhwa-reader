@@ -22,6 +22,7 @@ import { titleFromUrl } from '../core/chapters'
 import { normalizeTitle } from '../core/repair'
 import { upgradeCover } from '../core/staticParse'
 import { SUPABASE_ANON_KEY, SUPABASE_URL, WORKER_URL } from './config'
+import { pictureSite } from '../core/pictureHosts'
 import * as store from './store'
 
 const noop = (): void => undefined
@@ -62,31 +63,15 @@ function sites(): Promise<SiteRow[]> {
   })
   return sitesP
 }
-/** Sites whose pictures must pass through the Worker. Known before any title is shown (see search), or the first
- * covers of those sites would be asked for directly, and refused. */
-const proxyHosts = new Set<string>()
-const picturesReady = (): Promise<void> =>
-  sites()
-    .then((l) =>
-      l.filter((s) => s.image_proxy).forEach((s) => proxyHosts.add(new URL(s.base_url).hostname))
-    )
-    .catch(noop)
-void picturesReady()
-
 /**
- * The address a picture is loaded from on the web: straight from the site (the page sends no referrer, which most
- * sites accept), or through the Worker for the few sites that refuse that.
+ * The address a picture is loaded from on the web: straight from where it is (the page sends no referrer, which most
+ * sites accept), or through the Worker for the few picture servers that refuse that. The picture's own server decides,
+ * not the site it belongs to: some Mangapill covers live elsewhere and load by themselves.
  */
-export function webImage(img: string, referer: string): string {
-  if (!/^https:\/\//.test(img)) return img
-  let host = ''
-  try {
-    host = new URL(referer).hostname
-  } catch {
-    /* no site: load it straight */
-  }
-  return proxyHosts.has(host)
-    ? `${WORKER_URL}/img?u=${encodeURIComponent(img)}&r=${encodeURIComponent(new URL(referer).origin + '/')}`
+export function webImage(img: string): string {
+  const site = pictureSite(img)
+  return site
+    ? `${WORKER_URL}/img?u=${encodeURIComponent(img)}&r=${encodeURIComponent(`https://${site}/`)}`
     : img
 }
 
@@ -166,7 +151,6 @@ export const webApi = {
     })),
   search: async (q, sourceIds, sort, offset, limit, kind, genre) => {
     try {
-      const ready = picturesReady()
       const r = await rest<SearchResult>('rpc/web_search_titles', {
         q: normalizeTitle(q).slice(0, 100),
         only_sites: sourceIds.slice(0, 40),
@@ -180,7 +164,6 @@ export const webApi = {
         want_kind: kind ?? null,
         want_genre: genre ?? null
       })
-      await ready
       // the catalog keeps the small cover: show the bigger original, the small one if it fails (as in the app)
       for (const h of r.hits) if (h.coverFallback) h.cover = upgradeCover(h.coverFallback)
       return r

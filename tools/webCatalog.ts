@@ -5,6 +5,7 @@
  */
 import type { FeedApiDef } from '../src/preload/index.d'
 import { WEB_FEEDS } from '../src/core/feed.ts'
+import { pictureSite } from '../src/core/pictureHosts.ts'
 import { normalizeTitle } from '../src/core/repair.ts'
 import { canonGenres, upgradeCover } from '../src/core/staticParse.ts'
 
@@ -259,9 +260,6 @@ export function buildWebCatalog(
   const sites: SiteRow[] = []
   const groups = new Map<string, GroupRow & { metaGenres: Set<string>; scanGenres: Set<string> }>()
 
-  const viaWorker = new Set(
-    WEB_SITES.filter((w) => w.imageProxy).map((w) => new URL(w.base).origin + '/')
-  )
   WEB_SITES.forEach((w, order) => {
     const src = cat.sources.find((s) => s.id === w.id)
     if (!src) return
@@ -317,7 +315,7 @@ export function buildWebCatalog(
         g.n_sites++
       }
       // (a picture that loads by itself is better than one that must pass through the Worker)
-      if (cover && (!g.cover || (!w.imageProxy && viaWorker.has(g.cover_referer)))) {
+      if (cover && (!g.cover || (pictureSite(g.cover) && !pictureSite(cover)))) {
         g.cover = clip(httpsOnly(upgradeCover(cover)), 1000)
         g.cover_fallback = cover
         g.cover_referer = base

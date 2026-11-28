@@ -8,6 +8,7 @@ import worker, {
 } from '../web/worker/src/index.ts'
 import { WEB_SITES } from '../tools/webCatalog.ts'
 import { webFeed } from '../src/core/feed.ts'
+import { pictureSite } from '../src/core/pictureHosts.ts'
 
 const ENV = { ALLOWED_ORIGINS: 'https://read.yomi-reader.workers.dev, http://localhost:5174' }
 const SITE = 'https://ww3.mangafreak.me/Manga/Eleceed'
@@ -236,4 +237,14 @@ test('every site of the catalog can be read by the Worker, and nothing else is l
     assert.equal(pictures.length > 0, !!s.imageProxy, s.id)
     if (s.feed) assert.deepEqual(webFeed(s.base)?.def, s.feed, s.id)
   }
+})
+
+test('a picture passes through the Worker because of its own server, not the site it belongs to', () => {
+  const needs = 'https://cdn.readdetectiveconan.com/file/mangap/1/1.jpg'
+  assert.equal(pictureSite(needs), 'mangapill.com')
+  assert.ok(allowedPicture(needs, 'https://mangapill.com/'), 'and the Worker agrees')
+  assert.equal(pictureSite('https://cdn.myanimelist.net/images/manga/1.jpg'), null)
+  assert.equal(pictureSite('https://evil.example/https://cdn.readdetectiveconan.com/x.jpg'), null)
+  assert.equal(pictureSite('https://cdn.readdetectiveconan.com@evil.example/x.jpg'), null)
+  assert.equal(pictureSite(''), null)
 })
