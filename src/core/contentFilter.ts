@@ -91,8 +91,10 @@ export function tagVerdict(tag: string): Verdict {
 /** Genre names that are not offered or shown either (a title kept despite one site's slip may still carry one). */
 export const isHiddenGenre = (genre: string): boolean => {
   const v = tagVerdict(genre)
-  return v === 'strong' || v === 'ecchi'
+  return v === 'strong' || v === 'ecchi' || NOT_OFFERED.has(plain(genre))
 }
+/** Labels some sites use that say nothing about a title, or say it wrong. */
+const NOT_OFFERED = new Set(['manhwa hot', 'suggestive', 'coming soon', 'read first', 'read last'])
 
 /** A name that says it itself: "… [Yaoi]", "… (Uncensored)", "Hentai …". Plain words only people's names share are not used. */
 const IN_NAME =
@@ -212,7 +214,9 @@ export function packNames(
   safe: Iterable<string>,
   suggestive: Iterable<string>
 ): Uint8Array {
-  const lists = [blocked, safe, suggestive].map((l) => [...new Set([...l].map(nameHash))].sort((x, y) => x - y))
+  const lists = [blocked, safe, suggestive].map((l) =>
+    [...new Set([...l].map(nameHash))].sort((x, y) => x - y)
+  )
   const out = new Uint8Array(lists.reduce((n, l) => n + 4 + l.length * 5, 0))
   const view = new DataView(out.buffer)
   let at = 0
