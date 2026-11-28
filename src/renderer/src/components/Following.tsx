@@ -5,7 +5,7 @@ import type {
   ProgressRecord,
   SourceInfo
 } from '../../../preload/index.d'
-import { OpenChapter, OpenSeries, continueChapter, coverSrc, readerFor, timeAgo } from '../lib'
+import { IS_WEB, OpenChapter, OpenSeries, continueChapter, coverSrc, readerFor, timeAgo } from '../lib'
 import { num, t } from '../i18n'
 
 interface Props {
@@ -57,7 +57,10 @@ export default function Following({ onOpen, onRead }: Props): React.JSX.Element 
   const [autoAll, setAutoAll] = useState(false)
   useEffect(() => {
     void window.api.updatesStatus().then((s) => setAutoAll(s.autoDownload))
-    return window.api.onUpdates((s) => setAutoAll(s.autoDownload))
+    return window.api.onUpdates((s) => {
+      setAutoAll(s.autoDownload)
+      if (IS_WEB) load() // (another device's changes arrived)
+    })
   }, [])
   const setAuto = (f: FollowInfo, on: boolean): void => {
     setList((l) => l.map((x) => (x.seriesUrl === f.seriesUrl ? { ...x, autoDownload: on } : x)))
