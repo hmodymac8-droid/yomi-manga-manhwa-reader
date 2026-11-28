@@ -14,8 +14,10 @@ import type {
   SeriesDetail,
   SourceInfo
 } from '../preload/index.d'
-import { staticSeries, type GetPage } from '../core/series'
+import type { GetPage } from '../core/series'
+import { wholeSeries } from '../core/wholeSeries'
 import { plainChapter } from '../core/chapter'
+import { feedChapter, feedSeries, webFeed } from '../core/feed'
 import { titleFromUrl } from '../core/chapters'
 import { normalizeTitle } from '../core/repair'
 import { upgradeCover } from '../core/staticParse'
@@ -60,13 +62,16 @@ function sites(): Promise<SiteRow[]> {
   })
   return sitesP
 }
-/** Sites whose pictures must pass through the Worker (filled once the site list is in). */
+/** Sites whose pictures must pass through the Worker. Known before any title is shown (see search), or the first
+ * covers of those sites would be asked for directly, and refused. */
 const proxyHosts = new Set<string>()
-void sites()
-  .then((l) =>
-    l.filter((s) => s.image_proxy).forEach((s) => proxyHosts.add(new URL(s.base_url).hostname))
-  )
-  .catch(noop)
+const picturesReady = (): Promise<void> =>
+  sites()
+    .then((l) =>
+      l.filter((s) => s.image_proxy).forEach((s) => proxyHosts.add(new URL(s.base_url).hostname))
+    )
+    .catch(noop)
+void picturesReady()
 
 /**
  * The address a picture is loaded from on the web: straight from the site (the page sends no referrer, which most
@@ -106,14 +111,24 @@ async function readSeries(sourceId: string, url: string): Promise<SeriesDetail> 
   const slug = titleFromUrl(url)
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '')
-  const d = await staticSeries(get, { chapterRe: site.chapter_re }, url, slug)
-  if (!d) throw new Error("This series can't be read on the web yet. It opens in the Windows app.")
+  const feed = webFeed(url)
+  const d = feed
+    ? await feedSeries(get, feed.def, feed.origin, url)
+    : await wholeSeries(get, { chapterRe: site.chapter_re }, url, slug)
+  if (!d || d.chapters.length === 0)
+    throw new Error("This series can't be read on the web yet. It opens in the Windows app.")
   store.seriesSave(d)
   return d
 }
 
 const chapterCache = new Map<string, Promise<string[]>>()
 async function readChapter(url: string): Promise<{ title: string; pages: string[] }> {
+  const feed = webFeed(url)
+  if (feed) {
+    const c = await feedChapter(get, feed.def, feed.origin, url)
+    if (c.pages.length === 0) throw new Error('No pages were found in this chapter')
+    return c
+  }
   const { chapter, fault } = await plainChapter(get, url)
   if (fault) throw new Error(fault.detail)
   if (!chapter) throw new Error('This chapter has no pages')
@@ -151,6 +166,7 @@ export const webApi = {
     })),
   search: async (q, sourceIds, sort, offset, limit, kind, genre) => {
     try {
+      const ready = picturesReady()
       const r = await rest<SearchResult>('rpc/web_search_titles', {
         q: normalizeTitle(q).slice(0, 100),
         only_sites: sourceIds.slice(0, 40),
@@ -164,6 +180,7 @@ export const webApi = {
         want_kind: kind ?? null,
         want_genre: genre ?? null
       })
+      await ready
       // the catalog keeps the small cover: show the bigger original, the small one if it fails (as in the app)
       for (const h of r.hits) if (h.coverFallback) h.cover = upgradeCover(h.coverFallback)
       return r
