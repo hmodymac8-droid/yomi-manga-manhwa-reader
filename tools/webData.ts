@@ -18,7 +18,12 @@ export function collectedCatalog(
   const meta: NonNullable<Parameters<typeof buildWebCatalog>[1]> = {}
   for (const w of WEB_SITES) {
     const file = join(dir, w.id + '.json')
-    if (!existsSync(file)) throw new Error('no titles collected for ' + w.id)
+    if (!existsSync(file)) {
+      // PARTIAL=1: publish what is ready while a long collection goes on
+      if (!process.env.PARTIAL) throw new Error('no titles collected for ' + w.id)
+      say(w.name + ' is not collected yet: left out')
+      continue
+    }
     const data = JSON.parse(readFileSync(file, 'utf8')) as SiteFile
     const list = data.series.filter((s) => s.done && !s.gone && s.chapters !== 0 && s.title)
     if (list.length === 0) throw new Error('nothing readable collected for ' + w.id)
