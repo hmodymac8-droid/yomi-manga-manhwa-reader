@@ -15,6 +15,8 @@
  *   - Pictures only pass through here for sites that refuse them otherwise, and only from their known picture hosts.
  */
 
+import { PICTURE_HOSTS } from '../../../src/core/pictureHosts'
+
 export interface Env {
   /** Comma-separated website addresses allowed to read answers, e.g. "https://read.yomi-reader.workers.dev". */
   ALLOWED_ORIGINS?: string
@@ -30,7 +32,7 @@ export interface Env {
  */
 export const SITES: Record<string, { pictures?: string[]; only?: RegExp }> = {
   'ww3.mangafreak.me': {},
-  'mangapill.com': { pictures: ['cdn.readdetectiveconan.com'] },
+  'mangapill.com': { pictures: PICTURE_HOSTS['mangapill.com'] },
   'www.mangaread.org': {},
   'kuramanga.com': {},
   'mangadar.com': {},
