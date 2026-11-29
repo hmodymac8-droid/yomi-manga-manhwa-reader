@@ -127,7 +127,7 @@ nothing never get it. If it ever has to go, deploy a `sw.js` that only unregiste
   Most don't: the browser keeps those without letting us look inside, so each is checked by showing it, and it counts
   about 7 MB for each, whatever its real size. Thirty such pages take about 200 MB of what the browser allows Yomi.
 - **Careful with the sites**: one chapter at a time, three pictures at a time, with pauses, ten chapters per press, only
-  while Yomi is open. There is no "save everything".
+  while Yomi is open. WeebCentral's pages are asked for 10 seconds apart (its robots.txt). There is no "save everything".
 - **Safety**: only `sw.js` may connect to other servers (its own rule in `_headers`; check both after changing them
   with `curl -sI https://read.yomi-reader.workers.dev/sw.js`). Saved files are only ever given out as pictures, so
   nothing from a site can open as a page of Yomi.

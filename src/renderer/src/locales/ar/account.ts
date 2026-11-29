@@ -141,8 +141,8 @@ export const AR_ACCOUNT: Record<string, string> = {
     'تعذّر الوصول إلى الموقع، لذلك تظهر هنا الفصول المحفوظة على هذا الجهاز فقط.',
   '⬇ Save the next chapter': '⬇ احفظ الفصل التالي',
   '⬇ Save the next {n} chapters': '⬇ احفظ {n} فصول تالية',
-  'There is no room left on this device. Delete some saved chapters, then try again.':
-    'لا توجد مساحة كافية على هذا الجهاز. احذف بعض الفصول المحفوظة ثم حاول مجددًا.',
+  "The browser's space for Yomi is full. Delete some saved chapters, then try again.":
+    'امتلأت المساحة التي يعطيها المتصفح ليومي. احذف بعض الفصول المحفوظة ثم حاول مجددًا.',
   "Some pages couldn't be saved. Try again, or try this series on another site.":
     'تعذّر حفظ بعض الصفحات. حاول مجددًا، أو جرّب السلسلة من موقع آخر.',
   "This browser can't save chapters. Try another one, and not a private window.":
@@ -155,8 +155,8 @@ export const AR_ACCOUNT: Record<string, string> = {
     'في Safari، اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».',
   'Open your browser\'s menu and look for "Install" or "Add to Home screen". Some browsers don\'t have it: Chrome and Edge do.':
     'افتح قائمة المتصفح وابحث عن «تثبيت» أو «إضافة إلى الشاشة الرئيسية». لا تتوفر في بعض المتصفحات، وهي موجودة في Chrome وEdge.',
-  'The installed Yomi can start empty, as some phones keep it apart from the browser. Sign in to your account in both and everything is there.':
-    'قد يبدأ يومي المثبّت فارغًا، لأن بعض الجوالات تفصله عن المتصفح. سجّل الدخول إلى حسابك في الاثنين وستجد كل شيء.',
+  'The installed Yomi can start empty, as some phones keep it apart from the browser. Sign in to your account in both, and your follows and your place are there. Chapters saved for reading offline stay where you saved them, so save them in the installed one.':
+    'قد يبدأ يومي المثبّت فارغًا، لأن بعض الجوالات تفصله عن المتصفح. سجّل الدخول إلى حسابك في الاثنين وستجد متابعاتك ومكان قراءتك. أما الفصول المحفوظة للقراءة بدون إنترنت فتبقى حيث حفظتها، لذلك احفظها في يومي المثبّت.',
   'Install Yomi': 'ثبّت يومي',
   "You aren't following anything yet. Follow a series and its new chapters show up here.":
     'لا تتابع أي شيء بعد. تابِع سلسلة وستظهر فصولها الجديدة هنا.',

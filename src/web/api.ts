@@ -103,6 +103,20 @@ const get: GetPage = async (url, method = 'GET') => {
   return { status: body.status ?? 200, html: body.html, finalUrl: body.finalUrl ?? url }
 }
 
+/** The same for saving chapters, not faster than a site's robots.txt asks (reading one yourself doesn't wait). */
+const GAP: Record<string, number> = { 'weebcentral.com': 10_000 }
+const nextAt: Record<string, number> = {}
+const calmGet: GetPage = async (url, method) => {
+  const host = new URL(url).hostname
+  const gap = GAP[host]
+  if (gap) {
+    const at = Math.max(Date.now(), nextAt[host] ?? 0)
+    nextAt[host] = at + gap
+    await new Promise((r) => setTimeout(r, at - Date.now()))
+  }
+  return get(url, method)
+}
+
 async function readSeries(sourceId: string, url: string): Promise<SeriesDetail> {
   const site = (await sites()).find((s) => s.id === sourceId)
   if (!site) throw new Error('This site is not on the web version yet')
@@ -116,14 +130,17 @@ async function readSeries(sourceId: string, url: string): Promise<SeriesDetail> 
 }
 
 const chapterCache = new Map<string, Promise<string[]>>()
-async function readChapter(url: string): Promise<{ title: string; pages: string[] }> {
+async function readChapter(
+  url: string,
+  ask: GetPage = get
+): Promise<{ title: string; pages: string[] }> {
   const feed = webFeed(url)
   if (feed) {
-    const c = await feedChapter(get, feed.def, feed.origin, url)
+    const c = await feedChapter(ask, feed.def, feed.origin, url)
     if (c.pages.length === 0) throw new Error('No pages were found in this chapter')
     return c
   }
-  const { chapter, fault } = await plainChapter(get, url)
+  const { chapter, fault } = await plainChapter(ask, url)
   if (fault) throw new Error(fault.detail)
   if (!chapter) throw new Error('This chapter has no pages')
   if (chapter.locked) throw new Error(chapter.locked)
@@ -146,7 +163,7 @@ const slugOf = (url: string): string =>
 
 /** How chapters are saved for reading without the internet (downloads.ts). */
 export const chapterReader: downloads.Reader = {
-  pages: async (url) => (await readChapter(url)).pages,
+  pages: async (url) => (await readChapter(url, calmGet)).pages,
   image: webImage
 }
 

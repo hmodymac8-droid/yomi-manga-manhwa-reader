@@ -24,7 +24,7 @@ const PAGES = 'yomi-pages'
 const CHAPTERS = 'yomi-chapters'
 const PAUSE = 1500
 const TRIES = 4
-const FULL = 'There is no room left on this device. Delete some saved chapters, then try again.'
+const FULL = "The browser's space for Yomi is full. Delete some saved chapters, then try again."
 const BROKEN = "Some pages couldn't be saved. Try again, or try this series on another site."
 const CANT = "This browser can't save chapters. Try another one, and not a private window."
 
