@@ -162,3 +162,4 @@ Al-Safadi. وهو برنامج مستقل يترجم أي شيء آخر على �
 <br>
 
 <p align="center"><sub>For personal use. Yomi only shows what the sites themselves publish and follows their robots.txt rules.</sub></p>
+<p align="center"><sub>License: <a href="LICENSE">PolyForm Strict 1.0.0</a>. Free to use for non-commercial purposes; changing, copying, sharing or selling the code or the app is not allowed. · الرخصة: مسموح الاستخدام الشخصي بدون مقابل، وممنوع تعديل الكود أو نسخه أو نشره أو بيعه.</sub></p>
