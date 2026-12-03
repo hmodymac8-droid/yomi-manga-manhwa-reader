@@ -44,6 +44,11 @@ export function startAutoUpdates(): void {
     status = { state: 'dev', current: app.getVersion() }
     return
   }
+  // the Microsoft Store's version is updated by the Store (an update from GitHub couldn't replace it anyway)
+  if (process.windowsStore) {
+    status = { state: 'store', current: app.getVersion() }
+    return
+  }
   const updater = electronUpdater.autoUpdater
   updater.autoDownload = true
   updater.autoInstallOnAppQuit = true
@@ -75,7 +80,7 @@ export function startAutoUpdates(): void {
 
 /** One check at a time; a check while a download is running or an update is waiting changes nothing. */
 function check(): Promise<void> {
-  if (!app.isPackaged || ready || status.state === 'downloading') return Promise.resolve()
+  if (!app.isPackaged || process.windowsStore || ready || status.state === 'downloading') return Promise.resolve()
   if (!checking) {
     checking = electronUpdater.autoUpdater
       .checkForUpdates()

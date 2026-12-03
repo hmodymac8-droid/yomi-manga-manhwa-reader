@@ -16,7 +16,8 @@ export type GrabResponse = { ok: true; data: GrabResult } | { ok: false; error: 
  */
 /** Where the app update stands: checking GitHub, up to date, downloading a newer Yomi, ready to install, failed. */
 export type AppUpdateState =
-  | { state: 'idle' | 'checking' | 'none' | 'dev'; current: string; checkedAt?: number }
+  /** 'store': installed from the Microsoft Store, which brings the updates itself */
+  | { state: 'idle' | 'checking' | 'none' | 'dev' | 'store'; current: string; checkedAt?: number }
   | { state: 'downloading'; current: string; version: string; percent: number; checkedAt?: number }
   | { state: 'ready'; current: string; version: string; checkedAt?: number }
   | { state: 'error'; current: string; error: string; checkedAt?: number }

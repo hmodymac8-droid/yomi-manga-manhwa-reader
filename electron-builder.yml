@@ -25,6 +25,9 @@ files:
   - '!*.zip'
   - '!*.tsbuildinfo'
   - '!dist/**'
+  # the license is in the repository (the app shows its own notices); the iPhone version's files
+  - '!LICENSE'
+  - '!{ios,dist-phone}/**'
   # the page translation downloads these when it is first turned on
   - '!resources/translation-models/**'
   # native code of the page translation, only for the kind of computer each version is for. Keep every rule in this
@@ -70,6 +73,17 @@ nsis:
   createStartMenuShortcut: true
   runAfterFinish: true
   deleteAppDataOnUninstall: false
+# the Microsoft Store version (npm run build:store, see docs/microsoft-store.md). Its tile pictures are in build/appx;
+# identityName, publisher and publisherDisplayName come from Partner Center (store.json), given by tools/store-build.mjs
+appx:
+  artifactName: Yomi-Store-${version}-${arch}.${ext}
+  applicationId: Yomi
+  displayName: Yomi
+  backgroundColor: transparent
+  showNameOnTiles: true
+  languages:
+    - en-US
+    - ar
 linux:
   target:
     - AppImage

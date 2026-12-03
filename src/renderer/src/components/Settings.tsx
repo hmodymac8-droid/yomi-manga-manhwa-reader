@@ -348,6 +348,7 @@ function AppUpdateSetting(): React.JSX.Element {
     line = t('Yomi {version} is downloaded and ready to install.', { version: s.version })
   else if (s?.state === 'error') line = t("Couldn't check for updates: {error}", { error: s.error })
   else if (s?.state === 'dev') line = t('Updates are only checked in the installed app.')
+  else if (s?.state === 'store') line = t('Updates come from the Microsoft Store.')
 
   const busy = s?.state === 'checking' || s?.state === 'downloading'
   return (
@@ -369,7 +370,7 @@ function AppUpdateSetting(): React.JSX.Element {
           </div>
         )}
       </div>
-      {s?.state === 'ready' ? (
+      {s?.state === 'store' ? null : s?.state === 'ready' ? (
         <button className="primary" onClick={() => void window.api.updateInstall()}>
           {t('Restart and update')}
         </button>

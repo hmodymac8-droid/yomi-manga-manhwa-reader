@@ -19,6 +19,7 @@
     "build:unpack": "npm run build && electron-builder --dir",
     "native:arm64": "node tools/native-arm64.mjs",
     "build:win": "npm run build && npm run native:arm64 && electron-builder --win",
+    "build:store": "node tools/store-build.mjs",
     "build:mac": "electron-vite build && electron-builder --mac",
     "build:linux": "electron-vite build && electron-builder --linux",
     "dev:web": "vite --config vite.web.config.ts",

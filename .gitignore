@@ -15,3 +15,6 @@ dist-web
 web-data
 # downloaded by the app: see web/files
 /resources/translation-models/
+
+# Microsoft Store identity (may hold a real name): kept on this PC
+store.json
