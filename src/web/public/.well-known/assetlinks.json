@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.yomi.reader",
+      "sha256_cert_fingerprints": [
+        "DD:E7:B5:2F:04:DD:58:72:82:92:41:EF:F8:B1:07:3B:9F:33:77:D6:A1:46:89:2B:AB:8B:B3:AD:89:AE:FD:09"
+      ]
+    }
+  }
+]
