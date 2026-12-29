@@ -53,7 +53,7 @@ const api = {
   genreStatus: () => ipcRenderer.invoke('genre-status'),
   updateStatus: () => ipcRenderer.invoke('update-status'),
   updateInstall: () => ipcRenderer.invoke('update-install'),
-  onUpdateReady: (cb: (u: { version: string }) => void) => {
+  onUpdateReady: (cb: (u: { version: string; asksPassword?: boolean }) => void) => {
     const h = (_e: unknown, u: { version: string }): void => cb(u)
     ipcRenderer.on('update-ready', h)
     return () => ipcRenderer.removeListener('update-ready', h)

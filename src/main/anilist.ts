@@ -171,7 +171,11 @@ function writeAuth(state: AuthState | null): void {
   let enc = false
   let data = payload
   try {
-    if (safeStorage.isEncryptionAvailable()) {
+    // (Linux without a keyring "encrypts" with a password everyone knows: then it is honestly marked as not encrypted)
+    if (
+      safeStorage.isEncryptionAvailable() &&
+      (process.platform !== 'linux' || safeStorage.getSelectedStorageBackend() !== 'basic_text')
+    ) {
       data = safeStorage.encryptString(payload).toString('base64')
       enc = true
     }

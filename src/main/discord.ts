@@ -1,10 +1,10 @@
 import { connect, type Socket } from 'net'
-import { join } from 'path'
 import { getSettings } from './settings'
 import {
   activityFor,
   decodeFrames,
   encodeFrame,
+  pipePaths,
   presenceKey,
   type PresenceInput,
   type PresenceMode
@@ -44,11 +44,7 @@ export function presenceMode(): PresenceMode {
   return s.discordDetails === false ? 'app' : 'full'
 }
 
-function pipePath(n: number): string {
-  if (process.platform === 'win32') return `\\\\?\\pipe\\discord-ipc-${n}`
-  const dir = process.env.XDG_RUNTIME_DIR || process.env.TMPDIR || process.env.TMP || '/tmp'
-  return join(dir, `discord-ipc-${n}`)
-}
+const PIPES = pipePaths(process.platform, process.env)
 
 function later(ms = 30000): void {
   clearTimeout(retry)
@@ -64,7 +60,7 @@ function drop(): void {
 
 function open(n = 0): void {
   if (sock || !CLIENT_ID || presenceMode() === 'off') return
-  const s = connect(pipePath(n))
+  const s = connect(PIPES[n])
   sock = s
   let buf: Buffer = Buffer.alloc(0)
   s.on('connect', () => s.write(encodeFrame(OP_HANDSHAKE, { v: 1, client_id: CLIENT_ID })))
@@ -85,8 +81,8 @@ function open(n = 0): void {
   s.on('error', () => {
     if (sock !== s) return
     drop()
-    // Discord uses the first free pipe of ten; when it is not running, none of them answer
-    if (!ready && n < 9) open(n + 1)
+    // Discord uses the first free pipe of those in PIPES; when it is not running, none of them answer
+    if (!ready && n < PIPES.length - 1) open(n + 1)
     else later()
   })
   s.on('close', () => {

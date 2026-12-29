@@ -11,7 +11,7 @@ import NewChapters from './components/NewChapters'
 import QuickOpen from './components/QuickOpen'
 import Stats from './components/Stats'
 import type { OpenChapter, OpenSeries } from './lib'
-import { IS_WEB, STARTS_OFFLINE } from './lib'
+import { IS_LINUX, IS_WEB, STARTS_OFFLINE } from './lib'
 import type { MiniSession, SiteHealth, SourceInfo, UpdateStatus } from '../../preload/index.d'
 import logo from './assets/yomi-logo.png'
 import { Icon } from './components/Icon'
@@ -215,7 +215,7 @@ function AppInner({ mini }: { mini: boolean }): React.JSX.Element {
   const [queued, setQueued] = useState(0)
   const [sources, setSources] = useState<SourceInfo[]>([])
   // a newer Yomi has been downloaded in the background: offer to restart into it
-  const [update, setUpdate] = useState<{ version: string } | null>(null)
+  const [update, setUpdate] = useState<{ version: string; asksPassword?: boolean } | null>(null)
   const [miniOn, setMiniOn] = useState(false)
   useEffect(() => {
     window.api.updateStatus().then(setUpdate)
@@ -375,7 +375,9 @@ function AppInner({ mini }: { mini: boolean }): React.JSX.Element {
           {crash === 'oom' ? (
             <span>
               <strong>{t("Yomi's screen restarted because your PC ran out of memory.")}</strong>{' '}
-              {t("Close some other apps (or turn Windows' page file back on) to stop it happening again.")}{' '}
+              {IS_LINUX
+                ? t('Close some other apps (or add swap space) to stop it happening again.')
+                : t("Close some other apps (or turn Windows' page file back on) to stop it happening again.")}{' '}
               {t('Your progress is saved.')}
             </span>
           ) : (
@@ -571,7 +573,10 @@ function AppInner({ mini }: { mini: boolean }): React.JSX.Element {
       {update && !reading && !mini && (
         <div className="updatebar" role="status">
           <span>
-            <b>Yomi {update.version}</b> {t('is ready. It installs when you close Yomi, or now:')}
+            <b>Yomi {update.version}</b>{' '}
+            {update.asksPassword
+              ? t('is ready. Installing it asks for your password:')
+              : t('is ready. It installs when you close Yomi, or now:')}
           </span>
           <button className="primary" onClick={() => void window.api.updateInstall()}>
             {t('Restart and update')}

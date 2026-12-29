@@ -81,6 +81,8 @@ export const AR_TRANSLATION: Record<string, string> = {
   'No key is saved. Translation needs one.': 'لا يوجد مفتاح محفوظ. لن تعمل الترجمة بدونه.',
   "Windows can't keep the key safe on this PC, so it was not saved.":
     'لا يستطيع Windows حفظ المفتاح بأمان على هذا الجهاز، لذلك لم يُحفظ.',
+  'No keyring (such as GNOME Keyring or KWallet) is running, so the key could not be kept safe and was not saved.':
+    'لا توجد خدمة لحفظ كلمات المرور (مثل GNOME Keyring أو KWallet)، لذلك تعذّر حفظ المفتاح بأمان ولم يُحفظ.',
 
   // before text is sent to someone
   'Use {translator}?': 'هل تريد استخدام {translator}؟',

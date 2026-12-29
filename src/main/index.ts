@@ -1,3 +1,4 @@
+import './linuxStart' // first: it may start Yomi over
 import { app, dialog, shell, BrowserWindow, ipcMain, net, Notification, session } from 'electron'
 import { mt } from './lang'
 import { getSettings, setSettings, type AppSettings } from './settings'
@@ -5,6 +6,7 @@ import { presenceSettingsChanged, screenNow, setPresence, startPresence, stopPre
 import type { PresenceInput } from './discordLogic'
 import { pageBytes } from './pagebytes'
 import { unseal } from './sealed'
+import { programFile } from './linuxLogic'
 import { join } from 'path'
 import { dataLog } from './safefile'
 import { mkdirSync, readFileSync, writeFileSync } from 'fs'
@@ -181,6 +183,7 @@ if (Object.keys(process.env).some((k) => k.startsWith('MR_'))) {
   // Your library lives in the same folder whatever the program is called ("Yomi" when installed, "manga-reader"
   // while developing), so installing never starts you over with an empty catalog.
   app.setPath('userData', join(app.getPath('appData'), 'manga-reader'))
+  mkdirSync(app.getPath('userData'), { recursive: true }) // (the first start writes its log before Electron makes it)
   // Only one Yomi at a time: two copies saving the same files could undo each other's changes. Opening it again
   // just brings the open window to the front.
   // (If the other Yomi is just finishing closing, wait a few seconds for it instead of giving up: opening the app
@@ -377,9 +380,15 @@ function openMini(session: MiniSession): void {
   const [gotW, gotH] = win.getSize()
   const extraW = Math.max(0, Math.min(40, gotW - place.width))
   const extraH = Math.max(0, Math.min(40, gotH - place.height))
+  // (on Linux with a scaled screen it also opens a few pixels off the place asked for)
+  const [gotX, gotY] = win.getPosition()
+  const off = (got: number, asked: number | undefined): number =>
+    asked !== undefined && Math.abs(got - asked) <= 10 ? got - asked : 0
+  const offX = off(gotX, place.x)
+  const offY = off(gotY, place.y)
   const placeNow = (): { x: number; y: number; width: number; height: number } => {
     const b = win.getBounds()
-    return { ...b, width: b.width - extraW, height: b.height - extraH }
+    return { x: b.x - offX, y: b.y - offY, width: b.width - extraW, height: b.height - extraH }
   }
   win.on('ready-to-show', () => {
     if (!win.isDestroyed()) win.show()
@@ -615,7 +624,10 @@ app.whenReady().then(async () => {
     }
     writeFileSync(stamp, String(Date.now()))
     log('library still unreadable: starting Yomi over')
-    app.relaunch()
+    app.relaunch({
+      execPath: programFile(process.platform, process.env, process.execPath),
+      args: process.argv.slice(1)
+    })
     leave('restarting')
     return true
   })

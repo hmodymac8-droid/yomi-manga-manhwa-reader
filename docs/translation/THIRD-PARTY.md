@@ -67,6 +67,11 @@ these libraries, and how they are built, is at <https://github.com/lovell/sharp-
 is a separate file, outside `app.asar`, in `resources\app.asar.unpacked\node_modules\@img\sharp-win32-x64\lib` (or
 `sharp-win32-arm64`): it can be replaced with another build of it.
 
+The Linux version has the WebAssembly package `@img/sharp-wasm32` instead (Apache-2.0, LGPL-3.0-or-later and MIT), with
+libvips inside `sharp-wasm32-0.35.5.node.wasm`, a separate file in
+`resources/app.asar.unpacked/node_modules/@img/sharp-wasm32/lib` that can be replaced too. Its README and licence are
+in that package's folder.
+
 ### Microsoft Visual C++ runtime
 
 onnxruntime needs it, and not every PC has it. It is not part of Yomi, which only gives the link to Microsoft's own

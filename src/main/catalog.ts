@@ -35,7 +35,7 @@ import { addVote, isBlocked, isCareless, isHiddenGenre, noVotes, type Votes } fr
 import {
   backupIfEmpty,
   dataLog,
-  isUnreadable,
+  isUnreadable, neverUsed,
   lastLogError,
   lastReadError,
   readJson,
@@ -143,7 +143,8 @@ export function catalogTrouble(): boolean {
     dataLog(storePath(), 'catalog load failed: ' + String((e as Error)?.stack ?? e))
     return true
   }
-  return standIn || isUnreadable(storePath())
+  // (a new Yomi has no catalog yet: nothing is wrong. The stand-in stays one, so a file that turns up is still read)
+  return isUnreadable(storePath()) || (standIn && !neverUsed(storePath()))
 }
 
 /** A short technical report for the "library is loading" banner: what this Yomi sees on disk and why reading may fail. */

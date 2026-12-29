@@ -8,6 +8,7 @@ import type {
 } from '../../../core/translation/api'
 import type { TranslatorInfo } from '../../../core/translation/types'
 import { t } from '../i18n'
+import { IS_LINUX } from '../lib'
 import { byName, errorText, languageName } from '../translationText'
 import { Icon } from './Icon'
 import { SeriesChoice } from './TranslationControls'
@@ -271,7 +272,9 @@ function KeyField({
       </div>
       {failed && (
         <p className="sub" role="alert">
-          {t("Windows can't keep the key safe on this PC, so it was not saved.")}
+          {IS_LINUX
+            ? t('No keyring (such as GNOME Keyring or KWallet) is running, so the key could not be kept safe and was not saved.')
+            : t("Windows can't keep the key safe on this PC, so it was not saved.")}
         </p>
       )}
     </>

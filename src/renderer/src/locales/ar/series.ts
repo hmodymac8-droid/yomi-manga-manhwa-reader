@@ -158,8 +158,8 @@ export const AR_SERIES: Record<string, string> = {
   'Deleting…': 'جارٍ الحذف…',
   'Delete this title': 'حذف هذا العنوان',
   'Delete all': 'حذف الكل',
-  'Tip: press and drag across the list to select several, like in Windows. Ctrl keeps the earlier picks, Shift selects a range.':
-    'تلميح: اضغط واسحب على القائمة لتحديد عدة فصول، كما في ويندوز. مع Ctrl يبقى ما حددته من قبل، ومع Shift تحدد نطاقًا.',
+  'Tip: press and drag across the list to select several, like in a file manager. Ctrl keeps the earlier picks, Shift selects a range.':
+    'تلميح: اضغط واسحب على القائمة لتحديد عدة فصول، كما في مدير الملفات. مع Ctrl يبقى ما حددته من قبل، ومع Shift تحدد نطاقًا.',
   'Nothing waiting. Open a series and press Download on a chapter, or Download unread.':
     'لا شيء في الانتظار. افتح سلسلة واضغط تنزيل (⬇) بجانب فصل، أو «تنزيل غير المقروء».',
   'No chapters saved yet. Finished downloads show up here and read without the internet.':

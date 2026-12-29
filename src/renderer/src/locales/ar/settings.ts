@@ -92,6 +92,8 @@ export const AR_SETTINGS: Record<string, string> = {
   'You have the newest version. Last checked {when}.': 'لديك أحدث إصدار. آخر تحقق: {when}.',
   'Downloading Yomi {version}… {percent}%': 'جارٍ تنزيل Yomi {version}… {percent}%',
   'Yomi {version} is downloaded and ready to install.': 'نُزّل Yomi {version} وهو جاهز للتثبيت.',
+  'Press the button to install it: your system asks for your password.':
+    'اضغط الزر لتثبيته، وسيطلب النظام كلمة المرور.',
   "Couldn't check for updates: {error}": 'تعذّر التحقق من التحديثات: {error}',
   'Updates are only checked in the installed app.': 'يُتحقَّق من التحديثات في التطبيق المثبّت فقط.',
   'Updates come from the Microsoft Store.': 'التحديثات تأتي من متجر مايكروسوفت.',

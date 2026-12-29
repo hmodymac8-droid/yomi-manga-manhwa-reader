@@ -3,6 +3,30 @@
  * Electron so it can be tested on its own.
  */
 
+/**
+ * Where Discord may be listening, in the order to try. It uses the first free number of ten. On Linux a Discord from
+ * Flatpak or Snap (and Vesktop, which many use instead) keeps its own folder inside the usual one.
+ */
+export function pipePaths(platform: string, env: Record<string, string | undefined>): string[] {
+  const numbers = Array.from({ length: 10 }, (_, n) => n)
+  if (platform === 'win32') return numbers.map((n) => `\\\\?\\pipe\\discord-ipc-${n}`)
+  const dir = (env['XDG_RUNTIME_DIR'] || env['TMPDIR'] || env['TMP'] || '/tmp').replace(/\/+$/, '')
+  const inside =
+    platform === 'linux'
+      ? [
+          '',
+          '/app/com.discordapp.Discord',
+          '/app/com.discordapp.DiscordCanary',
+          '/app/dev.vencord.Vesktop',
+          '/.flatpak/com.discordapp.Discord/xdg-run',
+          '/.flatpak/dev.vencord.Vesktop/xdg-run',
+          '/snap.discord',
+          '/snap.discord-canary'
+        ]
+      : ['']
+  return inside.flatMap((folder) => numbers.map((n) => `${dir}${folder}/discord-ipc-${n}`))
+}
+
 /** What the window tells the main process about the screen it shows. */
 export interface PresenceInput {
   screen: string

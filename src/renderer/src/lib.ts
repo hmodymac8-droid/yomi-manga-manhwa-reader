@@ -6,6 +6,9 @@ const webImage = (globalThis as { yomiWebImage?: (img: string, referer: string) 
 /** True in the web version (the browser): Windows-only features are hidden (see also [data-desktop] in main.css). */
 export const IS_WEB = (globalThis as { api?: { isWeb?: boolean } }).api?.isWeb === true
 
+/** True in the Linux app (some advice differs: swap instead of Windows' page file, a keyring for keeping keys safe). */
+export const IS_LINUX = !IS_WEB && /\bLinux\b/.test(navigator.userAgent) && !/\bAndroid\b/.test(navigator.userAgent)
+
 /** Chapters saved in the browser (src/web/downloads.ts); the Windows app leaves it unset. */
 const webSaved = (
   globalThis as { yomiSaved?: { any(): boolean; cover(seriesUrl: string): Promise<string> } }

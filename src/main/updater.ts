@@ -1,5 +1,8 @@
 import { app, BrowserWindow, ipcMain } from 'electron'
+import { readFileSync } from 'fs'
+import { join } from 'path'
 import electronUpdater from 'electron-updater'
+import { updateAsksPassword } from './linuxLogic'
 import type { AppUpdateState } from '../preload/index.d'
 
 /*
@@ -8,9 +11,18 @@ import type { AppUpdateState } from '../preload/index.d'
  * and tells the window it is ready. "Restart" installs it now; otherwise it is installed the next time Yomi is
  * closed. Nothing is checked while developing.
  */
-let ready: { version: string } | null = null
+let ready: { version: string; asksPassword: boolean } | null = null
 let status: AppUpdateState = { state: 'idle', current: app.getVersion() }
 let checking: Promise<void> | null = null
+
+/** How Yomi was installed on Linux ('deb', 'rpm'; the AppImage and Windows have no such file). */
+function packageType(): string {
+  try {
+    return readFileSync(join(process.resourcesPath, 'package-type'), 'utf8')
+  } catch {
+    return ''
+  }
+}
 
 function tell(channel: string, data: unknown): void {
   for (const w of BrowserWindow.getAllWindows()) w.webContents.send(channel, data)
@@ -51,7 +63,9 @@ export function startAutoUpdates(): void {
   }
   const updater = electronUpdater.autoUpdater
   updater.autoDownload = true
-  updater.autoInstallOnAppQuit = true
+  // a .deb or .rpm asks for a password: never out of the blue when Yomi closes, only after "Restart and update"
+  const asksPassword = updateAsksPassword(process.platform, packageType())
+  updater.autoInstallOnAppQuit = !asksPassword
   updater.on('checking-for-update', () => {
     if (!ready && status.state !== 'downloading') set({ state: 'checking', current: app.getVersion() })
   })
@@ -66,8 +80,8 @@ export function startAutoUpdates(): void {
       set({ ...status, percent: Math.max(0, Math.min(100, Math.round(p.percent))) })
   })
   updater.on('update-downloaded', (info) => {
-    ready = { version: info.version }
-    set({ state: 'ready', current: app.getVersion(), version: info.version })
+    ready = { version: info.version, asksPassword }
+    set({ state: 'ready', current: app.getVersion(), version: info.version, asksPassword })
     tell('update-ready', ready)
   })
   updater.on('error', (e) => {

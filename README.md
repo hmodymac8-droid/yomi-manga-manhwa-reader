@@ -3,14 +3,16 @@
 </p>
 
 <p align="center">
-  <b>All your manga, manhwa and manhua sites in one clean, ad-free reader for Windows.</b><br>
+  <b>All your manga, manhwa and manhua sites in one clean, ad-free reader for Windows and Linux.</b><br>
   <a href="https://github.com/hmodymac8-droid/yomi-manga-manhwa-reader/releases/latest"><b>⬇ Download for Windows</b></a>
+  &nbsp;·&nbsp; <a href="#linux"><b>⬇ Linux</b></a>
   &nbsp;·&nbsp; <a href="https://hmodymac8-droid.github.io/yomi-manga-manhwa-reader/">Website</a>
   &nbsp;·&nbsp; <a href="#العربية">العربية</a>
 </p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-000000?style=flat-square&logo=windows&logoColor=white" alt="Windows 10 and 11">
+  <img src="https://img.shields.io/badge/Linux-AppImage%20%7C%20deb%20%7C%20rpm-000000?style=flat-square&logo=linux&logoColor=white" alt="Linux: AppImage, deb and rpm">
   <img src="https://img.shields.io/badge/x64%20%2B%20ARM-one%20installer-dcbc33?style=flat-square" alt="x64 and ARM">
   <img src="https://img.shields.io/badge/version-1.9.0-dcbc33?style=flat-square" alt="Version 1.9.0">
 </p>
@@ -64,7 +66,7 @@ Tested end to end (title list, chapters, pages and images). Copy an address, pas
 
 ## Translation (optional)
 
-Yomi for Windows can translate speech bubbles while you read, and gets the next pages ready before you reach them. It
+Yomi can translate speech bubbles while you read, and gets the next pages ready before you reach them. It
 is off until you turn it on in **Settings → Translation**: there you download the files that read the pages (43 MB,
 once) and choose the language and the translator (Google, MyMemory, or DeepL with your own key). Press **T** while
 reading to show or hide the translation. Pages are read on your PC; only their text is sent to the translator you
@@ -78,6 +80,7 @@ Al-Safadi, a separate app that translates anything else on your screen, files an
 
 1. Download **Yomi-Setup** from [Releases](https://github.com/hmodymac8-droid/yomi-manga-manhwa-reader/releases/latest) and run it.
    If Windows shows *"Windows protected your PC"*, click **More info → Run anyway**.
+   On Linux, see [Linux](#linux) below.
 2. On **Discover**, paste a manga site's address into **Add a site** and press **Add**.
 3. Search with the top bar (**Ctrl + K**), open a title, and press **Start** or **Continue**.
 4. Press **☆ Follow** to get new chapters, or **⬇** to save chapters for offline.
@@ -104,13 +107,47 @@ Yomi does not ship with an AniList client ID. You create your own (free) and pas
 Then, on a series page, press **Link to AniList** and confirm the suggested match (or search and pick another). When you finish a chapter, Yomi updates AniList progress with status `CURRENT`, or `COMPLETED` if the series is finished and that was the last chapter. Updates made while offline are queued and retried. **Import progress from AniList** only moves your local progress forward; it never marks chapters unread or moves a bookmark backward.
 
 
+## Linux
+
+Download from [Releases](https://github.com/hmodymac8-droid/yomi-manga-manhwa-reader/releases/latest). There are
+versions for Intel/AMD (`x86_64` / `amd64`) and ARM (`arm64` / `aarch64`) computers.
+
+| File | For | Updates |
+|---|---|---|
+| `Yomi-<version>-x86_64.AppImage` / `-arm64.AppImage` | any distro | **updates itself** |
+| `Yomi-<version>-amd64.deb` / `-arm64.deb` | Ubuntu, Debian, Mint, Pop!_OS… | downloads them, installs when you press **Restart and update** (asks for your password) |
+| `Yomi-<version>-x86_64.rpm` / `-aarch64.rpm` | Fedora, openSUSE, RHEL… | downloads them, installs when you press **Restart and update** (asks for your password) |
+
+```bash
+# AppImage
+chmod +x Yomi-*.AppImage && ./Yomi-*.AppImage
+
+# Ubuntu / Debian
+sudo apt install ./Yomi-*.deb
+
+# Fedora
+sudo dnf install ./Yomi-*.rpm
+```
+
+If the AppImage won't start, your distro may be missing FUSE 2 (`sudo apt install libfuse2t64` on Ubuntu 24.04+,
+`sudo dnf install fuse-libs` on Fedora).
+
+On Wayland, Yomi runs through XWayland so the mini reader can stay on top and remember its place. To run it natively
+instead (without those two), start it with `--ozone-platform=wayland`.
+
+Keys and logins (DeepL key, AniList) are kept in your keyring (GNOME Keyring or KWallet). Without one running, Yomi
+doesn't save the DeepL key and stores the AniList login unencrypted.
+
 ## Build from source
 
 ```bash
 npm install
 npm run dev        # run the app
-npm run build:win  # make the installer in dist/
+npm run build:win    # make the Windows installer in dist/
+npm run build:linux  # make the Linux AppImage, .deb and .rpm in dist/
 ```
+
+On Fedora, making the .deb and .rpm needs `sudo dnf install libxcrypt-compat rpm-build`.
 
 <br>
 
@@ -118,7 +155,7 @@ npm run build:win  # make the installer in dist/
 
 <h2 id="العربية">العربية</h2>
 
-**يومي (Yomi)**: كل مواقع المانجا والمانهوا والمانها في قارئ واحد نظيف وبدون إعلانات على ويندوز.
+**يومي (Yomi)**: كل مواقع المانجا والمانهوا والمانها في قارئ واحد نظيف وبدون إعلانات على ويندوز ولينكس.
 
 ### ماذا يفعل
 
@@ -132,7 +169,7 @@ npm run build:win  # make the installer in dist/
 
 ### الترجمة (اختيارية)
 
-يستطيع يومي على ويندوز ترجمة فقاعات الحوار أثناء القراءة، ويجهّز الصفحات التالية قبل أن تصل إليها. الترجمة مطفأة حتى
+يستطيع يومي ترجمة فقاعات الحوار أثناء القراءة، ويجهّز الصفحات التالية قبل أن تصل إليها. الترجمة مطفأة حتى
 تفعّلها من **الإعدادات ← الترجمة**. ومن هناك تنزّل ملفات قراءة الصفحات (43 ميغابايت، مرة واحدة)، وتختار اللغة والمترجم
 (Google أو MyMemory، أو DeepL بمفتاحك الخاص). اضغط **T** أثناء القراءة لإظهار الترجمة أو إخفائها. تُقرأ الصفحات على
 جهازك، ولا يُرسل إلى المترجم الذي تختاره إلا نصها.
@@ -144,6 +181,7 @@ Al-Safadi. وهو برنامج مستقل يترجم أي شيء آخر على �
 
 1. حمّل **Yomi-Setup** من صفحة [الإصدارات](https://github.com/hmodymac8-droid/yomi-manga-manhwa-reader/releases/latest) وشغّله.
    إذا ظهرت رسالة *"Windows protected your PC"* اضغط **More info** ثم **Run anyway**.
+   على لينكس: حمّل ملف **AppImage** (يعمل على أي توزيعة ويحدّث نفسه)، أو **deb.** لـ Ubuntu وDebian، أو **rpm.** لـ Fedora. التفاصيل في قسم [Linux](#linux).
 2. في صفحة **Discover** الصق رابط موقع مانجا في خانة **Add a site** واضغط **Add**.
 3. ابحث من الشريط العلوي (**Ctrl + K**)، افتح أي عمل، واضغط **Start** أو **Continue**.
 4. اضغط **☆ Follow** لتصلك الفصول الجديدة، أو **⬇** لحفظ الفصول للقراءة بدون إنترنت.

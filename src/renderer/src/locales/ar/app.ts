@@ -22,6 +22,8 @@ export const AR_APP: Record<string, string> = {
     'أُعيد تشغيل شاشة Yomi لأن ذاكرة جهازك نفدت.',
   "Close some other apps (or turn Windows' page file back on) to stop it happening again.":
     'أغلق بعض التطبيقات الأخرى (أو أعد تفعيل ملف ترحيل الصفحات في Windows) حتى لا يتكرر ذلك.',
+  'Close some other apps (or add swap space) to stop it happening again.':
+    'أغلق بعض التطبيقات الأخرى (أو أضف مساحة swap) حتى لا يتكرر ذلك.',
   'Your progress is saved.': 'تقدّمك محفوظ.',
   "Yomi's screen crashed and restarted": 'تعطّلت شاشة Yomi وأُعيد تشغيلها',
   'Keep reading in your browser': 'تابع القراءة في متصفحك',
@@ -30,6 +32,7 @@ export const AR_APP: Record<string, string> = {
     'مواقعك وتقدّمك في أمان — لا يستطيع Yomi قراءة الملف في هذه اللحظة ويحاول مجددًا. لا يُكتب فوق أي شيء.',
   'Try again now': 'حاول الآن',
   'is ready. It installs when you close Yomi, or now:': 'جاهز. يُثبَّت عند إغلاق Yomi، أو الآن:',
+  'is ready. Installing it asks for your password:': 'جاهز. سيُطلب منك إدخال كلمة المرور لتثبيته:',
   'Restart and update': 'إعادة التشغيل والتحديث',
   Later: 'لاحقًا',
 

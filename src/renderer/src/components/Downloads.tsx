@@ -492,7 +492,7 @@ export default function Downloads({ onRead, onOpen }: Props): React.JSX.Element 
       )}
       {visible.length > 0 && (
         <div className="sub seltip">
-          {t('Tip: press and drag across the list to select several, like in Windows. Ctrl keeps the earlier picks, Shift selects a range.')}
+          {t('Tip: press and drag across the list to select several, like in a file manager. Ctrl keeps the earlier picks, Shift selects a range.')}
         </div>
       )}
 

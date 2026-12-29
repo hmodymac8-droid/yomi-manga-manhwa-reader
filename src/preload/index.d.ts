@@ -19,7 +19,8 @@ export type AppUpdateState =
   /** 'store': installed from the Microsoft Store, which brings the updates itself */
   | { state: 'idle' | 'checking' | 'none' | 'dev' | 'store'; current: string; checkedAt?: number }
   | { state: 'downloading'; current: string; version: string; percent: number; checkedAt?: number }
-  | { state: 'ready'; current: string; version: string; checkedAt?: number }
+  /** `asksPassword`: a .deb or .rpm, installed only when you press the button (it needs the administrator's password) */
+  | { state: 'ready'; current: string; version: string; asksPassword?: boolean; checkedAt?: number }
   | { state: 'error'; current: string; error: string; checkedAt?: number }
 
 /** Your reading, counted on this computer: chapters finished and time in the reader. */
@@ -543,10 +544,10 @@ export interface MangaApi extends TranslationApi {
   /** The background genre reading, one entry per site (for the progress panel). */
   genreJobs: () => Promise<GenreJob[]>
   /** A newer Yomi downloaded from GitHub and waiting to be installed (null when there is none). */
-  updateStatus: () => Promise<{ version: string } | null>
+  updateStatus: () => Promise<{ version: string; asksPassword?: boolean } | null>
   /** Restarts Yomi into the downloaded update. */
   updateInstall: () => Promise<void>
-  onUpdateReady: (cb: (u: { version: string }) => void) => () => void
+  onUpdateReady: (cb: (u: { version: string; asksPassword?: boolean }) => void) => () => void
   /** Where the app update stands (for Settings → Updates). */
   appUpdateState: () => Promise<AppUpdateState>
   /** Looks for a newer Yomi on GitHub now (it downloads by itself when there is one). */

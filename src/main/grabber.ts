@@ -18,6 +18,10 @@ export function chromeName(ua: string): string {
 }
 if (process.env['MR_KEEP_UA'] !== '1') app.userAgentFallback = chromeName(app.userAgentFallback)
 
+/** The system the browser name above gives: bot checks compare the two. */
+const PLATFORM =
+  process.platform === 'linux' ? '"Linux"' : process.platform === 'darwin' ? '"macOS"' : '"Windows"'
+
 const AD_HOSTS = [
   'doubleclick.net',
   'googlesyndication.com',
@@ -164,7 +168,7 @@ function installAdBlocker(): void {
     h['Accept-Language'] ??= 'en-US,en;q=0.9'
     h['sec-ch-ua'] = `"Chromium";v="${major}", "Not_A Brand";v="24", "Google Chrome";v="${major}"`
     h['sec-ch-ua-mobile'] = '?0'
-    h['sec-ch-ua-platform'] = '"Windows"'
+    h['sec-ch-ua-platform'] = PLATFORM
     cb({ requestHeaders: h })
   })
   ses.webRequest.onErrorOccurred((d) => {

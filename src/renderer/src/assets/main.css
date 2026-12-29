@@ -535,7 +535,7 @@ select { cursor: pointer; }
 .langtabs button:hover { color: var(--foreground); }
 .langtabs button.on { background: var(--primary); color: var(--primary-foreground); }
 .langtabs button .n { font-size: 10px; font-variant-numeric: tabular-nums; opacity: 0.75; }
-.langtabs [lang='ar'] { font-family: 'Segoe UI', Tahoma, var(--font-sans); font-size: 14px; }
+.langtabs [lang='ar'] { font-family: 'Segoe UI', Tahoma, 'Noto Sans Arabic Variable', var(--font-sans); font-size: 14px; }
 .pickrow .langtag { margin-inline-start: 6px; color: var(--primary-text); }
 
 /* a new version is ready */

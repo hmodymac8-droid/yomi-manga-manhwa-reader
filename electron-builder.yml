@@ -35,8 +35,15 @@ files:
   - '!node_modules/onnxruntime-node/bin/napi-v6/!(${platform})/**'
   - '!node_modules/onnxruntime-node/bin/napi-v6/*/!(${arch})/**'
   - '!node_modules/@img/sharp-win32-!(${arch})/**'
+  # sharp's native build for Linux crashes inside Electron (see src/main/translation/worker.ts): the WebAssembly one is
+  # used there, and only there. ([win32] and [darwin] have the "w" of "wasm32", [linux] doesn't)
+  - '!node_modules/@img/sharp-linux-*/**'
+  - '!node_modules/@img/sharp-libvips-linux-*/**'
+  - '!node_modules/@img/sharp-[${platform}]asm32/**'
+  - '!node_modules/@img/sharp-*linuxmusl-*/**'
   # only needed to run models on the graphics card. Reading pages without them was tested on x64, not on ARM64
   - '!node_modules/onnxruntime-node/bin/napi-v6/win32/*/{DirectML,dxcompiler}.dll'
+  - '!node_modules/onnxruntime-node/bin/napi-v6/linux/*/libonnxruntime_providers_{cuda,tensorrt}.so'
 # the licences of the page translation and of what it uses (docs is left out above)
 extraResources:
   - from: docs/translation
@@ -84,13 +91,54 @@ appx:
   languages:
     - en-US
     - ar
+# Linux: AppImage (updates itself), .deb and .rpm. The arch is given on the command line (--x64 / --arm64), one build
+# per kind of computer, each on a computer of that kind, so npm has put the right native files in node_modules
 linux:
+  executableName: yomi
+  # one file per size: desktops don't look for a 1024 px icon, the only one icon.png would give
+  icon: build/icons
+  category: Graphics;Viewer
+  synopsis: Manga, manhwa and manhua reader
+  description: All your manga, manhwa and manhua sites in one clean, ad-free reader.
+  maintainer: Yomi
+  vendor: Yomi
+  desktop:
+    entry:
+      Name: Yomi
+      GenericName: Manga Reader
+      Keywords: manga;manhwa;manhua;comics;webtoon;reader;
   target:
     - AppImage
-  maintainer: Yomi
-  category: Utility
+    - deb
+    - rpm
 appImage:
-  artifactName: Yomi-${version}.${ext}
+  artifactName: Yomi-${version}-${arch}.${ext}
+deb:
+  artifactName: Yomi-${version}-${arch}.${ext}
+  packageName: yomi
+  depends:
+    - libgtk-3-0 | libgtk-3-0t64
+    - libnotify4
+    - libnss3
+    - libxss1
+    - libxtst6
+    - xdg-utils
+    - libatspi2.0-0 | libatspi2.0-0t64
+    - libuuid1
+    - libsecret-1-0
+rpm:
+  artifactName: Yomi-${version}-${arch}.${ext}
+  packageName: yomi
+  depends:
+    - gtk3
+    - libnotify
+    - nss
+    - libXScrnSaver
+    - libXtst
+    - xdg-utils
+    - at-spi2-core
+    - libuuid
+    - libsecret
 npmRebuild: false
 # stops a build that lacks something, or has something inside that is not part of the app
 afterPack: ./tools/after-pack.cjs

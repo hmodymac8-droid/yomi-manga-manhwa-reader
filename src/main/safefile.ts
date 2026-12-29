@@ -168,6 +168,22 @@ export function isUnreadable(path: string): boolean {
 }
 
 /**
+ * True when nobody has used Yomi here yet: no catalog, no backups, and nothing in the files that fill up with use. Then
+ * a missing catalog is not a library that can't be read, only one that isn't there yet.
+ */
+export function neverUsed(catalog: string): boolean {
+  const dir = dirname(catalog)
+  if (existsSync(catalog) || existsSync(join(dir, 'backups'))) return false
+  return !['progress', 'downloads', 'site-health', 'genre-index', 'series-cache', 'chapter-counts'].some((name) => {
+    try {
+      return statSync(join(dir, name + '.json')).size > 8 // ("{}" and "[]" hold nothing)
+    } catch (e) {
+      return (e as NodeJS.ErrnoException).code !== 'ENOENT' // there, but busy
+    }
+  })
+}
+
+/**
  * Like writeAtomic, but the disk work happens in the background, so a big file (the catalog is ~80 MB) doesn't freeze
  * the app while it is written. Two writes of the same file never overlap: the newer one waits for the older one.
  */

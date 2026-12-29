@@ -345,7 +345,9 @@ function AppUpdateSetting(): React.JSX.Element {
   else if (s?.state === 'downloading')
     line = t('Downloading Yomi {version}… {percent}%', { version: s.version, percent: s.percent })
   else if (s?.state === 'ready')
-    line = t('Yomi {version} is downloaded and ready to install.', { version: s.version })
+    line =
+      t('Yomi {version} is downloaded and ready to install.', { version: s.version }) +
+      (s.asksPassword ? ' ' + t('Press the button to install it: your system asks for your password.') : '')
   else if (s?.state === 'error') line = t("Couldn't check for updates: {error}", { error: s.error })
   else if (s?.state === 'dev') line = t('Updates are only checked in the installed app.')
   else if (s?.state === 'store') line = t('Updates come from the Microsoft Store.')
