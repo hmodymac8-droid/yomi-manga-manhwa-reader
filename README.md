@@ -13,7 +13,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-000000?style=flat-square&logo=windows&logoColor=white" alt="Windows 10 and 11">
   <img src="https://img.shields.io/badge/Linux-AppImage%20%7C%20deb%20%7C%20rpm-000000?style=flat-square&logo=linux&logoColor=white" alt="Linux: AppImage, deb and rpm">
-  <img src="https://img.shields.io/badge/x64%20%2B%20ARM-one%20installer-dcbc33?style=flat-square" alt="x64 and ARM">
+  <img src="https://img.shields.io/badge/Windows%20x64%20%2B%20ARM-one%20installer-dcbc33?style=flat-square" alt="Windows: x64 and ARM">
   <img src="https://img.shields.io/badge/version-1.9.0-dcbc33?style=flat-square" alt="Version 1.9.0">
 </p>
 
@@ -109,14 +109,14 @@ Then, on a series page, press **Link to AniList** and confirm the suggested matc
 
 ## Linux
 
-Download from [Releases](https://github.com/hmodymac8-droid/yomi-manga-manhwa-reader/releases/latest). There are
-versions for Intel/AMD (`x86_64` / `amd64`) and ARM (`arm64` / `aarch64`) computers.
+Download from [Releases](https://github.com/hmodymac8-droid/yomi-manga-manhwa-reader/releases/latest). They are
+for Intel/AMD (x64) computers.
 
 | File | For | Updates |
 |---|---|---|
-| `Yomi-<version>-x86_64.AppImage` / `-arm64.AppImage` | any distro | **updates itself** |
-| `Yomi-<version>-amd64.deb` / `-arm64.deb` | Ubuntu, Debian, Mint, Pop!_OS… | downloads them, installs when you press **Restart and update** (asks for your password) |
-| `Yomi-<version>-x86_64.rpm` / `-aarch64.rpm` | Fedora, openSUSE, RHEL… | downloads them, installs when you press **Restart and update** (asks for your password) |
+| `Yomi-<version>-x86_64.AppImage` | any distro | **updates itself** |
+| `Yomi-<version>-amd64.deb` | Ubuntu, Debian, Mint, Pop!_OS… | downloads them, installs when you press **Restart and update** (asks for your password) |
+| `Yomi-<version>-x86_64.rpm` | Fedora, openSUSE, RHEL… | downloads them, installs when you press **Restart and update** (asks for your password) |
 
 ```bash
 # AppImage
