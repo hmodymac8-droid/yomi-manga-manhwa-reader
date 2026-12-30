@@ -3,6 +3,8 @@ import { join } from 'path'
 import type { ProgressPatch, ProgressRecord } from '../preload/index.d'
 import { isUnreadable, readJson, writeAtomic } from './safefile'
 import { mapHost } from '../core/repair'
+import { chapterRef, looseTitle, mergeRecords, progressIn } from '../core/titleProgress'
+import { getSeriesCached } from './catalog'
 
 let data: Record<string, ProgressRecord> | null = null
 let timer: NodeJS.Timeout | undefined
@@ -30,22 +32,66 @@ export function getProgress(seriesUrl: string): ProgressRecord | null {
   return load()[seriesUrl] ?? null
 }
 
+/** Every record of this title, on any site. */
+export function titleRecords(seriesUrl: string, title?: string): ProgressRecord[] {
+  const all = load()
+  const own = all[seriesUrl]
+  const key = looseTitle(own?.title ?? title ?? '')
+  if (!key) return own ? [own] : []
+  return Object.values(all).filter((r) => r === own || looseTitle(r.title) === key)
+}
+
+/** The finished chapters by number. Records from before these were kept find them in the site's saved chapter list. */
+const refsMemo = new WeakMap<ProgressRecord, { n: number; refs: string[] }>()
+function refsOf(r: ProgressRecord): string[] {
+  const known = refsMemo.get(r)
+  if (known?.n === r.read.length) return known.refs
+  const refs = new Set(r.refs ?? [])
+  if (refs.size < r.read.length) {
+    const read = new Set(r.read)
+    const list = getSeriesCached(r.seriesUrl)?.chapters
+    if (!list) return [...refs] // (asked again once it is there)
+    for (const c of list) {
+      const ref = read.has(c.url) || c.alts?.some((u) => read.has(u)) ? chapterRef(c.title) : null
+      if (ref !== null) refs.add(ref)
+    }
+  }
+  refsMemo.set(r, { n: r.read.length, refs: [...refs] })
+  return [...refs]
+}
+
+/** How far you are in a title, whichever site you read it on, as seen from the site at `seriesUrl`. */
+export function titleProgress(seriesUrl: string, title?: string): ProgressRecord | null {
+  return mergeRecords(titleRecords(seriesUrl, title), seriesUrl, refsOf)
+}
+
+/** Was this chapter finished before, on any site? */
+export function wasRead(p: { seriesUrl: string; title: string }, url: string, name: string): boolean {
+  const rec = titleProgress(p.seriesUrl, p.title)
+  return !!rec && progressIn(rec, [{ url, title: name }]).read.includes(url)
+}
+
 export function saveProgress(p: ProgressPatch): void {
   const all = load()
   const old = all[p.seriesUrl]
   const read = new Set(old?.read ?? [])
-  if (p.markRead) read.add(p.markRead)
+  const refs = new Set(old?.refs ?? [])
+  if (p.markRead) {
+    read.add(p.markRead)
+    const ref = chapterRef(p.chapterTitle)
+    if (ref !== null) refs.add(ref)
+  }
   const { markRead: _m, ...rest } = p
-  all[p.seriesUrl] = { ...rest, read: [...read], updatedAt: Date.now(), hidden: false }
+  all[p.seriesUrl] = { ...rest, read: [...read], refs: [...refs], updatedAt: Date.now(), hidden: false }
   if (timer) clearTimeout(timer)
   timer = setTimeout(flushProgress, 1000)
 }
 
 /** Take a title off "Continue reading" without losing which chapters are marked read. */
 export function hideProgress(seriesUrl: string): void {
-  const rec = load()[seriesUrl]
-  if (!rec) return
-  rec.hidden = true
+  const recs = titleRecords(seriesUrl)
+  if (recs.length === 0) return
+  for (const rec of recs) rec.hidden = true // (else the title comes back with the site before)
   if (timer) clearTimeout(timer)
   timer = setTimeout(flushProgress, 300)
 }
@@ -124,6 +170,7 @@ export function rewriteProgressHost(oldHost: string, newOrigin: string): number 
   return n
 }
 
+/** The latest first, one per site: the screens show one per title. */
 export function recentProgress(limit: number): ProgressRecord[] {
   return Object.values(load())
     .filter((r) => !r.hidden)

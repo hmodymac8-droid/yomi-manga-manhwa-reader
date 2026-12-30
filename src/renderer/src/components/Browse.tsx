@@ -1,3 +1,4 @@
+import { looseTitle } from '../../../core/titleProgress'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import DeleteSite from './DeleteSite'
 import type {
@@ -410,7 +411,7 @@ export default function Browse({
       retried.current++
       void refreshSources()
       void runSearch()
-      window.api.progressRecent(12).then(setRecent)
+      window.api.progressRecent(40).then(setRecent)
       window.api.followList().then(setFollows)
     }, 2000)
     return () => clearTimeout(timer)
@@ -425,7 +426,7 @@ export default function Browse({
       void refreshSources()
       void runSearch()
     }
-    window.api.progressRecent(12).then(setRecent)
+    window.api.progressRecent(40).then(setRecent)
     window.api.followList().then(setFollows)
     window.api.updatesStatus().then(setUpd)
   }, [active])
@@ -521,7 +522,7 @@ export default function Browse({
     return window.api.onUpdates((s) => {
       setUpd(s)
       window.api.followList().then(setFollows)
-      if (IS_WEB) window.api.progressRecent(12).then(setRecent) // (another device's reading arrived)
+      if (IS_WEB) window.api.progressRecent(40).then(setRecent) // (another device's reading arrived)
     })
   }, [])
 
@@ -540,8 +541,8 @@ export default function Browse({
   // one card per series: the same title read on two sites (or under two names of one site) shows once, the latest
   const seenTitle = new Set<string>()
   const recentL = recent.filter((r) => {
-    if (!inLang(r.sourceId)) return false
-    const k = r.title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '')
+    if (!inLang(r.sourceId) || seenTitle.size >= 12) return false
+    const k = looseTitle(r.title)
     if (seenTitle.has(k)) return false
     seenTitle.add(k)
     return true

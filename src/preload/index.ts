@@ -21,7 +21,8 @@ const api = {
   shareCreate: (meta: unknown, image: Uint8Array) => ipcRenderer.invoke('share-create', meta, image),
   coverBytes: (url: string, referer: string) => ipcRenderer.invoke('cover-bytes', url, referer),
   followList: () => ipcRenderer.invoke('follow-list'),
-  followGet: (seriesUrl: string) => ipcRenderer.invoke('follow-get', seriesUrl),
+  followGet: (seriesUrl: string, title?: string) =>
+    ipcRenderer.invoke('follow-get', seriesUrl, title),
   followSet: (meta: unknown, following: boolean) =>
     ipcRenderer.invoke('follow-set', meta, following),
   followCategory: (seriesUrl: string, category: string) =>
@@ -81,7 +82,8 @@ const api = {
     ipcRenderer.on('dl-progress', h)
     return () => ipcRenderer.removeListener('dl-progress', h)
   },
-  progressGet: (seriesUrl: string) => ipcRenderer.invoke('progress-get', seriesUrl),
+  progressGet: (seriesUrl: string, title?: string) =>
+    ipcRenderer.invoke('progress-get', seriesUrl, title),
   progressSave: (p: unknown) => ipcRenderer.invoke('progress-save', p),
   progressRecent: (limit: number) => ipcRenderer.invoke('progress-recent', limit),
   siteHealth: () => ipcRenderer.invoke('site-health'),

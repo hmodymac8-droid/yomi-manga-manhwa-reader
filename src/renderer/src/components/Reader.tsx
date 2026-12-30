@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import ZoomLens from './ZoomLens'
 import { OpenChapter, OpenSeries, chapterNumber, localPage, pageSrc } from '../lib'
+import { progressIn } from '../../../core/titleProgress'
 import { Icon } from './Icon'
 import { ThemeToggle } from './ThemeToggle'
 import { TranslationButton, TranslationMenu, TranslationNote } from './TranslationControls'
@@ -591,7 +592,9 @@ export default function Reader({
     setEager(false)
     ;(async () => {
       // Resume where you stopped if you are reopening the chapter you last read.
-      const rec = await window.api.progressGet(chapter.seriesUrl)
+      // (on any site: the same chapter opens at the same spot after changing sites)
+      const all = await window.api.progressGet(chapter.seriesUrl, series.title)
+      const rec = all && progressIn(all, chapter.chapters)
       const startPos =
         !from && rec && rec.chapterUrl === chapter.url && !rec.read.includes(chapter.url) ? rec.pos : 0
       persist(startPos) // registers "last read" right away, before any scrolling

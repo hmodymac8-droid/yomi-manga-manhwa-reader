@@ -19,7 +19,7 @@ import {
   type AniListMediaHit,
   type QueuedUpdate
 } from './anilistLogic'
-import { applyForwardProgress, getProgress } from './progress'
+import { applyForwardProgress, getProgress, titleRecords } from './progress'
 import { readJson, writeAtomic } from './safefile'
 import { getSettings } from './settings'
 
@@ -246,13 +246,18 @@ export function anilistStatus(): AniListStatus {
 }
 
 export function getAniListLink(seriesUrl: string): AniListLink | null {
-  return loadLinks()[seriesUrl] ?? null
+  const all = loadLinks()
+  if (all[seriesUrl]) return all[seriesUrl]
+  // linked while reading it on another of your sites
+  const other = titleRecords(seriesUrl).find((r) => all[r.seriesUrl])
+  return other ? all[other.seriesUrl] : null
 }
 
 export function unlinkAniList(seriesUrl: string): void {
   const all = loadLinks()
-  if (!all[seriesUrl]) return
-  delete all[seriesUrl]
+  const urls = [seriesUrl, ...titleRecords(seriesUrl).map((r) => r.seriesUrl)].filter((u) => all[u])
+  if (urls.length === 0) return
+  for (const u of urls) delete all[u]
   saveLinks()
 }
 

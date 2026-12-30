@@ -157,6 +157,7 @@ export const AR_SERIES: Record<string, string> = {
   'Export CBZ': 'تصدير CBZ',
   'Deleting…': 'جارٍ الحذف…',
   'Delete this title': 'حذف هذا العنوان',
+  'You are at {chapter}, further than {site} has.': 'وصلت إلى {chapter}، وهو أبعد مما لدى {site}.',
   'Delete all': 'حذف الكل',
   'Tip: press and drag across the list to select several, like in a file manager. Ctrl keeps the earlier picks, Shift selects a range.':
     'تلميح: اضغط واسحب على القائمة لتحديد عدة فصول، كما في مدير الملفات. مع Ctrl يبقى ما حددته من قبل، ومع Shift تحدد نطاقًا.',

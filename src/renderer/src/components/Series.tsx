@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { DownloadItem, DownloadRequest, FollowInfo, ProgressRecord, SeriesDetail, SiteSpeed } from '../../../preload/index.d'
 import { createShareLink, type ShareInfo } from '../shareCard'
 import { IS_WEB, OpenChapter, OpenSeries, chapterKey, chapterNumber as numberInTitle, fallbackCover, pageSrc, coverSrc, readingLang } from '../lib'
+import { continueIn, progressIn } from '../../../core/titleProgress'
 import AniListLinkPanel from './AniListLink'
 import { SimilarRow } from './Similar'
 import { MalLine } from './Mal'
@@ -97,7 +98,8 @@ export default function Series({ series, onBack, onRead, onOpen, backLabel }: Pr
   }
   const [newestFirst, setNewestFirst] = useState(true)
   const entry = entries[entryIdx] ?? entries[0]
-  const [progress, setProgress] = useState<ProgressRecord | null>(null)
+  // how far you are in this title, on whichever site
+  const [titleRead, setTitleRead] = useState<ProgressRecord | null>(null)
   const description = detail?.description ?? ''
   const storyKey = entry.url + '\n' + description
   const hasDetail = !!detail
@@ -130,7 +132,7 @@ export default function Series({ series, onBack, onRead, onOpen, backLabel }: Pr
     coverReferer: series.coverReferer,
     tags: [...(detail?.type ? [detail.type[0].toUpperCase() + detail.type.slice(1)] : []), ...(detail?.genres ?? [])],
     chapters: detail?.chapters.length ?? 0,
-    reading: progress?.chapterTitle
+    reading: titleRead?.chapterTitle
   })
 
   // Translation, when it is turned on, gets ready for a chapter to be opened.
@@ -154,7 +156,7 @@ export default function Series({ series, onBack, onRead, onOpen, backLabel }: Pr
   useEffect(() => {
     let cancelled = false
     const load = (): void => {
-      window.api.followGet(entry.url).then((f) => !cancelled && setFollowInfo(f))
+      window.api.followGet(entry.url, series.title).then((f) => !cancelled && setFollowInfo(f))
     }
     load()
     const off = window.api.onUpdates(load)
@@ -162,7 +164,7 @@ export default function Series({ series, onBack, onRead, onOpen, backLabel }: Pr
       cancelled = true
       off()
     }
-  }, [entry.url])
+  }, [entry.url, series.title])
 
   const toggleFollow = async (): Promise<void> => {
     await window.api.followSet(
@@ -175,18 +177,19 @@ export default function Series({ series, onBack, onRead, onOpen, backLabel }: Pr
       },
       !follow?.following
     )
-    setFollowInfo(await window.api.followGet(entry.url))
+    setFollowInfo(await window.api.followGet(entry.url, series.title))
   }
   const newKeys = new Set((follow?.unreadChapters ?? []).map((c) => chapterKey(c.title)))
 
-  // Reading progress for the selected source (re-read whenever we come back from the reader).
+  // Reading progress of the title, the same on every site (re-read whenever we come back from the reader).
   useEffect(() => {
     let cancelled = false
-    window.api.progressGet(entry.url).then((p) => !cancelled && setProgress(p))
+    window.api.progressGet(entry.url, series.title).then((p) => !cancelled && setTitleRead(p))
     return () => {
       cancelled = true
     }
-  }, [entry.url])
+    // (the chapter list may say which chapters an older record means)
+  }, [entry.url, series.title, hasDetail])
 
   // Download states for this series, kept live while jobs run.
   useEffect(() => {
@@ -385,6 +388,7 @@ export default function Series({ series, onBack, onRead, onOpen, backLabel }: Pr
   })()
   const chapters = newestFirst ? merged : [...merged].reverse()
   const refererOf = (c: Ch): string => (c.fill ? new URL(c.url).origin + '/' : referer)
+  const progress = titleRead && progressIn(titleRead, merged)
   const readSet = new Set(progress?.read ?? [])
 
   const open = (c: Ch): void => {
@@ -451,18 +455,13 @@ export default function Series({ series, onBack, onRead, onOpen, backLabel }: Pr
   // (filled-in chapters count too: Continue, Start and "Download unread / all" walk the merged list)
   const list = merged
   const lastIdx = progress ? list.findIndex((c) => c.url === progress.chapterUrl) : -1
-  let resume: Ch | undefined
-  let resumeNote = ''
-  if (lastIdx >= 0) {
-    const finished = readSet.has(list[lastIdx].url)
-    if (finished && lastIdx > 0) {
-      resume = list[lastIdx - 1]
-      resumeNote = t('next chapter')
-    } else if (!finished) {
-      resume = list[lastIdx]
-      resumeNote = progress && progress.pos > 0.02 ? t('{n}% in', { n: Math.round(progress.pos * 100) }) : ''
-    }
-  }
+  const at = continueIn(progress, list)
+  const resume = at.chapter
+  const resumeNote = at.next
+    ? t('next chapter')
+    : resume && progress && progress.pos > 0.02
+      ? t('{n}% in', { n: Math.round(progress.pos * 100) })
+      : ''
   const first = list.length > 0 ? list[list.length - 1] : undefined
 
   // Get the chapter you're most likely to open (the Continue / Start one) ready before you click it:
@@ -613,6 +612,13 @@ export default function Series({ series, onBack, onRead, onOpen, backLabel }: Pr
                   {t('▶ Continue: {chapter}', { chapter: resume.title })}
                   {resumeNote && <small> ({resumeNote})</small>}
                 </button>
+              ) : at.ahead && !refreshing && !partial ? (
+                <span className="count">
+                  {t('You are at {chapter}, further than {site} has.', {
+                    chapter: titleRead?.chapterTitle ?? '',
+                    site: entry.sourceName
+                  })}
+                </span>
               ) : (
                 first && (
                   <button className="primary" onClick={() => open(first)}>

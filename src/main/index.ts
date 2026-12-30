@@ -110,7 +110,15 @@ import { keepBecause, keepGrid, keepTop, savedBecause, savedGrid, savedTop } fro
 import { grabChapterFast, prefetchChapter, prefetchLight, setSourceSignal, settleVerifications } from './fastgrab'
 import { flushModes } from './hostmode'
 import { detectSource } from './sources'
-import { flushProgress, getProgress, hideProgress, recentProgress, saveProgress } from './progress'
+import {
+  flushProgress,
+  getProgress,
+  hideProgress,
+  recentProgress,
+  saveProgress,
+  titleProgress,
+  wasRead
+} from './progress'
 import {
   anilistStatus,
   connectAniList,
@@ -673,10 +681,12 @@ app.whenReady().then(async () => {
   ipcMain.handle('dl-remove', (_e, id: string) => removeDownload(id))
   resumeDownloads()
 
-  ipcMain.handle('progress-get', (_e, seriesUrl: string) => getProgress(seriesUrl))
+  ipcMain.handle('progress-get', (_e, seriesUrl: string, title?: string) =>
+    titleProgress(seriesUrl, title)
+  )
   ipcMain.handle('progress-save', (_e, p: ProgressPatch) => {
     // a chapter counts for your stats the first time it is finished
-    if (p.markRead && !(getProgress(p.seriesUrl)?.read ?? []).includes(p.markRead))
+    if (p.markRead && !wasRead(p, p.markRead, p.chapterTitle))
       statChapter({ seriesUrl: p.seriesUrl, title: p.title, chapterTitle: p.chapterTitle })
     saveProgress(p)
     // reading a series follows it (so you hear about its new chapters)
@@ -710,7 +720,7 @@ app.whenReady().then(async () => {
     return got ? { type: got.type, data: new Uint8Array(got.buf) } : null
   })
   ipcMain.handle('follow-list', () => listFollows())
-  ipcMain.handle('follow-get', (_e, url: string) => getFollow(url))
+  ipcMain.handle('follow-get', (_e, url: string, title?: string) => getFollow(url, title))
   ipcMain.handle('follow-set', (_e, meta: FollowMeta, following: boolean) =>
     setFollow(meta, following)
   )

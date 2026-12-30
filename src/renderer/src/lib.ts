@@ -1,3 +1,5 @@
+import { continueIn, progressIn } from '../../core/titleProgress'
+import type { ProgressRecord } from '../../preload/index.d'
 import { currentLang, ago, num, t } from './i18n'
 
 /** Set by the web version (src/web/main.ts); the Windows app leaves it unset. */
@@ -109,14 +111,15 @@ type ChapterRef = { title: string; url: string; alts?: string[] }
  */
 export function continueChapter(
   chapters: ChapterRef[],
-  rec: { chapterUrl: string; read: string[] } | null
+  rec: Pick<ProgressRecord, 'chapterUrl' | 'chapterTitle' | 'read' | 'refs'> | null
 ): ChapterRef | undefined {
   if (chapters.length === 0) return undefined
   if (!rec) return chapters[chapters.length - 1]
-  const i = chapters.findIndex((c) => c.url === rec.chapterUrl || c.alts?.includes(rec.chapterUrl))
-  if (i < 0) return chapters[chapters.length - 1]
-  const done = rec.read.includes(chapters[i].url) || rec.read.includes(rec.chapterUrl)
-  return done && i > 0 ? chapters[i - 1] : chapters[i]
+  const here = progressIn(rec, chapters) // (it may have been read on another site)
+  const at = continueIn(here, chapters)
+  // past everything, or the last one is finished: the newest there is
+  const last = chapters.find((c) => c.url === here.chapterUrl)
+  return at.chapter ?? last ?? (at.ahead ? chapters[0] : chapters[chapters.length - 1])
 }
 
 /**

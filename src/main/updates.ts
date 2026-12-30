@@ -12,7 +12,8 @@ import type {
 } from '../preload/index.d'
 import { getSeries, getSeriesCached, getSource, mergeNewest, openSeries } from './catalog'
 import { enqueueDownloads } from './downloads'
-import { getProgress, recentProgress } from './progress'
+import { recentProgress, titleProgress } from './progress'
+import { looseTitle, progressIn } from '../core/titleProgress'
 import { isUnreadable, readJson, writeAtomic } from './safefile'
 import { mapHost } from '../core/repair'
 import { coverBytes } from './imageProxy'
@@ -124,7 +125,9 @@ function emit(): void {
 
 /** New chapters you haven't read yet. */
 function unreadOf(rec: FollowRecord): NewChapter[] {
-  const read = new Set(getProgress(rec.seriesUrl)?.read ?? [])
+  if (rec.newChapters.length === 0) return []
+  const progress = titleProgress(rec.seriesUrl, rec.title)
+  const read = new Set(progress ? progressIn(progress, rec.newChapters).read : [])
   return rec.newChapters.filter((c) => ![c.url, ...(c.alts ?? [])].some((u) => read.has(u)))
 }
 
@@ -166,8 +169,22 @@ export function listFollows(): FollowInfo[] {
     .sort((a, b) => b.unread - a.unread || b.lastChecked - a.lastChecked)
 }
 
-export function getFollow(seriesUrl: string): FollowInfo | null {
-  const rec = load().follows[seriesUrl]
+/** The records of this title on your other sites. */
+const sameTitle = (seriesUrl: string, title = ''): FollowRecord[] => {
+  const key = looseTitle(title)
+  return key
+    ? Object.values(load().follows).filter(
+        (f) => f.seriesUrl !== seriesUrl && looseTitle(f.title) === key
+      )
+    : []
+}
+
+/** Following is about the title: followed on one of your sites, it shows as followed on the others. */
+export function getFollow(seriesUrl: string, title?: string): FollowInfo | null {
+  const own = load().follows[seriesUrl]
+  const rec = own?.following
+    ? own
+    : (sameTitle(seriesUrl, title ?? own?.title).find((f) => f.following) ?? own)
   return rec ? toInfo(rec) : null
 }
 
@@ -189,7 +206,11 @@ export function setFollow(meta: FollowMeta, following: boolean): void {
   }
   Object.assign(rec, meta, { following })
   if (following) baselineFromCache(rec)
-  else rec.newChapters = []
+  else
+    for (const f of [rec, ...sameTitle(meta.seriesUrl, meta.title)]) {
+      f.following = false
+      f.newChapters = []
+    }
   s.follows[meta.seriesUrl] = rec
   saveSoon()
   emit()
@@ -197,7 +218,8 @@ export function setFollow(meta: FollowMeta, following: boolean): void {
 
 /** Reading a series follows it, unless you unfollowed it before (the record stays so it isn't re-followed). */
 export function autoFollow(meta: FollowMeta): void {
-  if (load().follows[meta.seriesUrl]) return
+  // (nor twice, when you go on reading it on another site)
+  if (load().follows[meta.seriesUrl] || sameTitle(meta.seriesUrl, meta.title).length > 0) return
   setFollow(meta, true)
 }
 

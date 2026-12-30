@@ -330,12 +330,20 @@ export interface ProgressRecord {
   pos: number
   /** URLs of chapters you finished. */
   read: string[]
+  /** The same by number, which is how another site's list is matched (core/titleProgress.ts). */
+  refs?: string[]
+  /** The site it was last read on, when the records of several sites were put together. */
+  lastSeriesUrl?: string
+  lastSourceId?: string
   updatedAt: number
   /** Removed from "Continue reading" (the read marks are kept; reading again brings it back). */
   hidden?: boolean
 }
 
-export type ProgressPatch = Omit<ProgressRecord, 'read' | 'updatedAt'> & { markRead?: string }
+export type ProgressPatch = Omit<
+  ProgressRecord,
+  'read' | 'refs' | 'lastSeriesUrl' | 'lastSourceId' | 'updatedAt'
+> & { markRead?: string }
 
 /** What the always-on-top mini reader is showing. */
 export interface MiniSession {
@@ -478,7 +486,7 @@ export interface MangaApi extends TranslationApi {
   shareCreate: (meta: { t: string; r: string; n: number; g: string }, image: Uint8Array) => Promise<string>
   coverBytes: (url: string, referer: string) => Promise<{ type: string; data: Uint8Array } | null>
   followList: () => Promise<FollowInfo[]>
-  followGet: (seriesUrl: string) => Promise<FollowInfo | null>
+  followGet: (seriesUrl: string, title?: string) => Promise<FollowInfo | null>
   followSet: (meta: FollowMeta, following: boolean) => Promise<void>
   followDismiss: (seriesUrl: string) => Promise<void>
   followCategory: (seriesUrl: string, category: FollowCategory) => Promise<void>
@@ -562,7 +570,8 @@ export interface MangaApi extends TranslationApi {
   downloadGetConcurrency: () => Promise<number>
   downloadSetConcurrency: (n: number) => Promise<number>
   onDownload: (cb: (i: DownloadItem) => void) => () => void
-  progressGet: (seriesUrl: string) => Promise<ProgressRecord | null>
+  /** How far you are in a title, on any site (`title`: its name, when this site has no record of its own yet). */
+  progressGet: (seriesUrl: string, title?: string) => Promise<ProgressRecord | null>
   progressSave: (p: ProgressPatch) => Promise<void>
   progressRecent: (limit: number) => Promise<ProgressRecord[]>
   progressHide: (seriesUrl: string) => Promise<void>

@@ -1772,7 +1772,7 @@ function entryKey(e: SeriesEntry): string {
  * The same series on your other sites (matched by title, as search does), starting with `url` itself. Used when a
  * series is opened from Following / Continue reading, which only know the one site it was followed or read on.
  */
-export function seriesLinks(url: string): { sourceId: string; sourceName: string; url: string }[] {
+export function seriesLinks(url: string, title = ''): { sourceId: string; sourceName: string; url: string }[] {
   const s = load()
   let key = ''
   let own: { sourceId: string; sourceName: string; url: string } | null = null
@@ -1784,11 +1784,23 @@ export function seriesLinks(url: string): { sourceId: string; sourceName: string
       break
     }
   }
-  if (!own || !key) return []
-  const out = [own]
+  // (an address that isn't in the lists any more is looked up by the title's name)
+  key ||= norm(title)
+  if (!key) return []
+  const loose = key.replace(/ /g, '')
+  const out = own ? [own] : []
   for (const src of s.sources) {
-    if (src.titlesOnly || isHiddenSite(src) || src.id === own.sourceId) continue
-    const e = (s.series[src.id] ?? []).find((x) => titleKey(x) === key)
+    if (src.titlesOnly || isHiddenSite(src) || src.id === own?.sourceId) continue
+    // the same name, or the same but for how it is spelled ("Stepmother’s", "Stepmothers")
+    let e: SeriesEntry | undefined
+    for (const x of s.series[src.id] ?? []) {
+      const k = titleKey(x)
+      if (k === key) {
+        e = x
+        break
+      }
+      if (!e && k.length >= loose.length && k[0] === loose[0] && k.replace(/ /g, '') === loose) e = x
+    }
     if (e) out.push({ sourceId: src.id, sourceName: src.name, url: e.url })
   }
   return out

@@ -1,3 +1,4 @@
+import { looseTitle } from '../../../core/titleProgress'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { FollowInfo, ProgressRecord, SearchHit, SourceInfo } from '../../../preload/index.d'
 import type { OpenSeries } from '../lib'
@@ -54,7 +55,7 @@ export default function QuickOpen({
   useEffect(() => {
     input.current?.focus()
     void window.api.followList().then(setFollows)
-    void window.api.progressRecent(12).then(setRecent)
+    void window.api.progressRecent(40).then(setRecent)
   }, [])
 
   // titles on your sites, as you type (a short pause first so typing stays smooth)
@@ -100,8 +101,8 @@ export default function QuickOpen({
         })
     const seen = new Set<string>()
     for (const r of recent) {
-      if (!has(r.title) || seen.has(r.seriesUrl)) continue
-      seen.add(r.seriesUrl)
+      if (!has(r.title) || seen.has(looseTitle(r.title)) || seen.size >= 12) continue
+      seen.add(looseTitle(r.title))
       out.push({
         key: 'r:' + r.seriesUrl,
         icon: 'play',
@@ -114,8 +115,8 @@ export default function QuickOpen({
       })
     }
     for (const f of follows) {
-      if (!f.following || !has(f.title) || seen.has(f.seriesUrl)) continue
-      seen.add(f.seriesUrl)
+      if (!f.following || !has(f.title) || seen.has(looseTitle(f.title))) continue
+      seen.add(looseTitle(f.title))
       out.push({
         key: 'f:' + f.seriesUrl,
         icon: 'bookmark',
@@ -128,7 +129,7 @@ export default function QuickOpen({
     }
     if (want.length >= 2)
       for (const h of hits) {
-        if (h.entries.some((e) => seen.has(e.url))) continue
+        if (seen.has(looseTitle(h.title))) continue
         out.push({
           key: 'h:' + h.key,
           icon: 'search',

@@ -68,7 +68,7 @@ export default function Following({ onOpen, onRead }: Props): React.JSX.Element 
     window.api.followList().then((l) => {
       setList(l)
       setLoaded(true)
-      void Promise.all(l.map((f) => window.api.progressGet(f.seriesUrl))).then((recs) =>
+      void Promise.all(l.map((f) => window.api.progressGet(f.seriesUrl, f.title))).then((recs) =>
         setProg(
           Object.fromEntries(
             recs.filter((r): r is ProgressRecord => !!r).map((r) => [r.seriesUrl, r])
@@ -111,9 +111,14 @@ export default function Following({ onOpen, onRead }: Props): React.JSX.Element 
   const carryOn = async (f: FollowInfo): Promise<void> => {
     setOpening(f.seriesUrl)
     setOpenError('')
-    const c = await readerFor(f.sourceId, f.seriesUrl, (chs) =>
-      continueChapter(chs, prog[f.seriesUrl] ?? null)
-    )
+    // on the site you last read it on (you may have changed sites since you followed it)
+    const p = prog[f.seriesUrl] ?? null
+    const pick = (chs: Parameters<typeof continueChapter>[0]): ReturnType<typeof continueChapter> =>
+      continueChapter(chs, p)
+    const c =
+      (p?.lastSeriesUrl && p.lastSourceId && p.lastSeriesUrl !== f.seriesUrl
+        ? await readerFor(p.lastSourceId, p.lastSeriesUrl, pick)
+        : null) ?? (await readerFor(f.sourceId, f.seriesUrl, pick))
     setOpening('')
     if (c) onRead(seriesOf(f), c)
     else setOpenError(t("Couldn't open {title} right now. Open it from its page instead.", { title: f.title }))

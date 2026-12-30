@@ -261,12 +261,12 @@ export function seriesStart(
   given: Entry[],
   lang = ''
 ): SeriesStart {
-  let entries = given
   const single = given.length === 1
-  if (single) {
-    const links = seriesLinks(given[0].url)
-    if (links.length > 1) entries = links
-  }
+  const entries = [...given]
+  // (Discover groups by the exact name: a site that spells it a little differently is added here)
+  if (given.length > 0)
+    for (const e of seriesLinks(given[0].url, title))
+      if (!entries.some((x) => x.sourceId === e.sourceId || x.url === e.url)) entries.push(e)
   const speeds: Record<string, SiteSpeed> = {}
   for (const e of entries) speeds[e.sourceId] ??= siteSpeed(e.sourceId)
   const pin = pinnedSite(title)
